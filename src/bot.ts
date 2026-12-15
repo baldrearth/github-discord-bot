@@ -1,4 +1,4 @@
-import { Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { Client, Events, GatewayIntentBits, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { startGitHubWebhook } from "./github-webhook.ts";
 import { issueCommand, issueMessage } from "./issue.ts";
 import { readmeCommand, readmeMessages } from "./readme.ts";
@@ -43,12 +43,9 @@ client.once(Events.ClientReady, async (readyClient) => {
   try {
     expiresAt = await fetchTokenExpiry(githubReadToken);
     const guild = await readyClient.guilds.fetch(guildId);
-    const readPermissions = githubReadToken ? PermissionFlagsBits.ManageGuild : null;
-    readmeCommand.setDefaultMemberPermissions(readPermissions);
-    issueCommand.setDefaultMemberPermissions(readPermissions);
     await guild.commands.create(ping.toJSON());
-    await guild.commands.create(readmeCommand.toJSON());
-    await guild.commands.create(issueCommand.toJSON());
+    await guild.commands.create(readmeCommand.setDefaultMemberPermissions(null).toJSON());
+    await guild.commands.create(issueCommand.setDefaultMemberPermissions(null).toJSON());
     await guild.commands.create(tokenExpiryCommand.toJSON());
     await guild.commands.create(help.toJSON());
     console.log(`Logged in as ${readyClient.user.tag}; /ping, /readme, /issue, /token-expiry and /help are ready in ${guild.name}.`);
