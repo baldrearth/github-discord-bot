@@ -4,7 +4,7 @@ const sections = ["開発フロー", "ロードマップ"];
 
 export const readmeCommand = new SlashCommandBuilder()
   .setName("readme")
-  .setDescription("Tomsoya の README 本文を表示します")
+  .setDescription("連携先リポジトリの README 本文を表示します")
   .addStringOption((option) => option
     .setName("section")
     .setDescription("表示する項目")
@@ -24,7 +24,7 @@ export async function readmeMessages(
   }
 
   const readmeUrl = `https://github.com/${repository}/blob/main/README.md`;
-  const link = section ? sectionLink(readmeUrl, section) : `[Tomsoya の README](${readmeUrl})`;
+  const link = section ? sectionLink(readmeUrl, section) : `[GitHub で README を開く](${readmeUrl})`;
   try {
     const headers = new Headers({ Accept: "application/vnd.github.raw+json" });
     if (token) {
