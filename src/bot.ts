@@ -1,4 +1,4 @@
-import { Client, Events, GatewayIntentBits, MessageFlags, SlashCommandBuilder } from "discord.js";
+import { Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { startGitHubWebhook } from "./github-webhook.ts";
 import { issueCommand, issueMessage } from "./issue.ts";
 import { readmeCommand, readmeMessages } from "./readme.ts";
@@ -30,7 +30,7 @@ const helpMessage = [
   "**GitHub 連携 Discord Bot の使い方**",
   "- `/help`：この案内を表示します。",
   "- `/ping`：Bot の動作を確認します。",
-  "- `/readme`：ゲーム側リポジトリの README 全文を表示します。`section` で「開発フロー」または「ロードマップ」を選べます。",
+  "- `/readme`：連携先リポジトリの README 全文を表示します。`section` で「開発フロー」または「ロードマップ」を選べます。",
   "- `/issue number:42`：Issue #42 のタイトル、状態、担当者、リンクを表示します。",
   "- `/token-expiry`：GitHub 読み取りトークンの有効期限と残り時間を表示します。",
   "",
@@ -43,6 +43,9 @@ client.once(Events.ClientReady, async (readyClient) => {
   try {
     expiresAt = await fetchTokenExpiry(githubReadToken);
     const guild = await readyClient.guilds.fetch(guildId);
+    const readPermissions = githubReadToken ? PermissionFlagsBits.ManageGuild : null;
+    readmeCommand.setDefaultMemberPermissions(readPermissions);
+    issueCommand.setDefaultMemberPermissions(readPermissions);
     await guild.commands.create(ping.toJSON());
     await guild.commands.create(readmeCommand.toJSON());
     await guild.commands.create(issueCommand.toJSON());

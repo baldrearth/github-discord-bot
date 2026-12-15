@@ -51,6 +51,8 @@ Node.js 22.12.0 以上が必要です。`npm ci` で依存関係をインスト�
 2. `/readme` 用に **Contents: Read-only**、`/issue` 用に **Issues: Read-only** を設定します。両方を使う場合は、同じトークンに両方の権限を付けます。
 3. 発行された値を `.env` の `GITHUB_READ_TOKEN` に設定し、Bot を再起動します。トークンの期限が切れたら、新しい値に差し替えて同様に再起動します。
 
+`GITHUB_READ_TOKEN` を設定すると、`/readme` と `/issue` はデフォルトで Discord の「サーバーを管理」権限を持つメンバーに制限されます。必要に応じて、サーバー設定の「連携サービス」でコマンドを使えるロールを調整してください。Bot は実行者個人の GitHub 権限を確認しないため、非公開リポジトリの内容を共有できるメンバーだけに許可してください。
+
 ### トークンの期限通知を有効にする
 
 Bot は起動時に GitHub API に問い合わせ、応答ヘッダーから有効期限を取得します。期限を取得できなかった場合は通知せず、`/token-expiry` に取得できなかったことを表示します。
@@ -68,3 +70,5 @@ Webhook 通知を使わない場合は `GITHUB_WEBHOOK_SECRET` を空欄にし�
 3. Bot を起動し、GitHub からアクセスできる公開 HTTPS URL を Bot の `PORT` に転送します。ローカルで試す場合は HTTPS トンネルを使えます。
 4. 連携先の GitHub リポジトリの **Settings → Webhooks → Add webhook** で、**Payload URL** に `https://公開ホスト名/webhooks/github`、**Content type** に `application/json`、**Secret** に手順 2 と同じ値を設定します。
 5. **Let me select individual events** を選び、**Pushes** と **Pull requests** を有効にします。テストブランチへの Push や PR の作成で、Discord への通知と GitHub の **Recent Deliveries** を確認できます。
+
+非公開リポジトリの通知にはコミットメッセージや PR タイトルが含まれます。通知先には、その情報を共有してよいメンバーだけが閲覧できるチャンネルを指定してください。
