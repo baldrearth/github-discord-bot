@@ -1,6 +1,6 @@
 import { Client, Events, GatewayIntentBits, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { issueCommand, issueMessage } from "./issue.ts";
-import { readmeCommand, readmeMessages } from "./readme.ts";
+import { gitCommand, markdownMessages, readmeCommand } from "./markdown.ts";
 import { fetchTokenExpiry, startTokenReminder, tokenExpiryCommand, tokenExpiryMessage } from "./token-reminder.ts";
 
 const token = process.env.DISCORD_TOKEN?.trim();
@@ -28,6 +28,7 @@ const helpMessage = [
   "- `/help`：この案内を表示します。",
   "- `/ping`：Bot の動作を確認します。",
   "- `/readme`：連携先リポジトリの README 全文を表示します。`section` で「開発フロー」または「ロードマップ」を選べます。",
+  "- `/git`：連携先リポジトリの `docs/development/git.md` 全文を表示します。",
   "- `/issue number:42`：Issue #42 のタイトル、状態、担当者、リンクを表示します。",
   "- `/token-expiry`：GitHub 読み取りトークンの有効期限と残り時間を表示します。",
   "",
@@ -41,10 +42,11 @@ client.once(Events.ClientReady, async (readyClient) => {
     const guild = await readyClient.guilds.fetch(guildId);
     await guild.commands.create(ping.toJSON());
     await guild.commands.create(readmeCommand.setDefaultMemberPermissions(null).toJSON());
+    await guild.commands.create(gitCommand.setDefaultMemberPermissions(null).toJSON());
     await guild.commands.create(issueCommand.setDefaultMemberPermissions(null).toJSON());
     await guild.commands.create(tokenExpiryCommand.toJSON());
     await guild.commands.create(help.toJSON());
-    console.log(`Logged in as ${readyClient.user.tag}; /ping, /readme, /issue, /token-expiry and /help are ready in ${guild.name}.`);
+    console.log(`Logged in as ${readyClient.user.tag}; /ping, /readme, /git, /issue, /token-expiry and /help are ready in ${guild.name}.`);
 
     if (reminderChannelId && expiresAt !== undefined) {
       const channel = await guild.channels.fetch(reminderChannelId);
@@ -71,10 +73,11 @@ client.on(Events.InteractionCreate, async (interaction) => {
   try {
     if (interaction.commandName === ping.name) {
       await interaction.reply("Pong!");
-    } else if (interaction.commandName === readmeCommand.name) {
+    } else if (interaction.commandName === readmeCommand.name || interaction.commandName === gitCommand.name) {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const section = interaction.options.getString("section");
-      const [first, ...rest] = await readmeMessages(githubRepository, section, githubReadToken);
+      const [first, ...rest] = interaction.commandName === gitCommand.name
+        ? await markdownMessages(githubRepository, githubReadToken, "git.md")
+        : await markdownMessages(githubRepository, githubReadToken, "README", interaction.options.getString("section"));
       const allowedMentions = { parse: [] };
       await interaction.editReply({ content: first, allowedMentions });
       for (const content of rest) {

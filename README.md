@@ -1,6 +1,6 @@
 # GitHub 連携 Discord Bot
 
-Discord から GitHub の README や Issue を確認できる Bot です。GitHub の読み取りトークンの有効期限が近づくと、指定したチャンネルに通知します。
+Discord から GitHub の README、`git.md`、Issue を確認できる Bot です。GitHub の読み取りトークンの有効期限が近づくと、指定したチャンネルに通知します。
 
 ## コマンド
 
@@ -11,10 +11,11 @@ Discord から GitHub の README や Issue を確認できる Bot です。GitHu
 | `/readme` | `main` ブランチの README 全文を表示 |
 | `/readme section:開発フロー` | README の「開発フロー」だけを表示 |
 | `/readme section:ロードマップ` | README の「ロードマップ」だけを表示 |
+| `/git` | `main` ブランチの `docs/development/git.md` 全文と GitHub へのリンクを表示 |
 | `/issue number:42` | Issue #42 のタイトル、状態、担当者、リンクを表示 |
 | `/token-expiry` | GitHub 読み取りトークンの有効期限と残り時間を確認 |
 
-`/readme` と `/issue` は実行時に GitHub から情報を取得し、実行した本人にだけ返信します。指定した節がない場合は README へのリンクを、Issue 番号が PR の場合は PR へのリンクを表示します。Issue の状態は Open／Closed です。
+`/readme`、`/git`、`/issue` は実行時に GitHub から情報を取得し、実行した本人にだけ返信します。指定した節がない場合は README へのリンクを、Issue 番号が PR の場合は PR へのリンクを表示します。Issue の状態は Open／Closed です。
 
 ## セットアップ
 
@@ -40,7 +41,7 @@ cp -n .env.example .env
 ### 非公開リポジトリを読む
 
 1. [GitHub の fine-grained token 作成画面](https://github.com/settings/personal-access-tokens/new)で、参照先のリポジトリを選びます。
-2. `/readme` には **Contents: Read-only**、`/issue` には **Issues: Read-only** を設定します。
+2. `/readme` と `/git` には **Contents: Read-only**、`/issue` には **Issues: Read-only** を設定します。
 3. 発行されたトークンを `GITHUB_READ_TOKEN` に設定します。
 
 Bot はコマンド実行者の GitHub 権限にかかわらず、共通のトークンで情報を取得します。Discord のサーバー設定にある「連携サービス」で、コマンドの利用者を情報を共有してよいメンバーに限定してください。
